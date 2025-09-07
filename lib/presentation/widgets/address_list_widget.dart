@@ -1,4 +1,3 @@
-// lib/presentation/widgets/address_list_widget.dart
 import 'package:flutter/material.dart';
 import '../../domain/entities/address.dart';
 
@@ -204,7 +203,6 @@ class AddressListWidget extends StatelessWidget {
   }
 
   void _editAddress(BuildContext context, Address address) {
-    // Navegar a pantalla de edición de dirección
     Navigator.pushNamed(
       context,
       '/edit-address',
@@ -228,8 +226,6 @@ class AddressListWidget extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                // Aquí implementarías la lógica para eliminar
-                // Por ahora solo cerramos el diálogo
                 Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(

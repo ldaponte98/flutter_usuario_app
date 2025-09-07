@@ -1,4 +1,4 @@
-// lib/presentation/bloc/address_bloc.dart
+// lib/presentation/bloc/address_bloc.dart - ACTUALIZADO
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/user.dart';
@@ -37,8 +37,6 @@ class RemoveAddressEvent extends AddressEvent {
   @override
   List<Object?> get props => [userId, addressId];
 }
-
-class ResetAddressEvent extends AddressEvent {}
 
 // STATES
 abstract class AddressState extends Equatable {
@@ -83,24 +81,29 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
   }) : super(AddressInitial()) {
     on<AddAddressEvent>(_onAddAddress);
     on<RemoveAddressEvent>(_onRemoveAddress);
-    on<ResetAddressEvent>(_onResetAddress);
   }
 
   Future<void> _onAddAddress(
     AddAddressEvent event,
     Emitter<AddressState> emit,
   ) async {
+    print('🚀 AddressBloc: Adding address for user ${event.userId}');
     emit(AddressLoading());
+    
     try {
       final updatedUser = await addAddressUseCase(
         userId: event.userId,
         address: event.address,
       );
+      
+      print('✅ AddressBloc: Address added successfully. User now has ${updatedUser.addresses.length} addresses');
+      
       emit(AddressSuccess(
         updatedUser: updatedUser,
         message: 'Address added successfully',
       ));
     } catch (e) {
+      print('❌ AddressBloc: Error adding address: $e');
       emit(AddressError(message: e.toString()));
     }
   }
@@ -109,25 +112,24 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     RemoveAddressEvent event,
     Emitter<AddressState> emit,
   ) async {
+    print('🚀 AddressBloc: Removing address ${event.addressId} for user ${event.userId}');
     emit(AddressLoading());
+    
     try {
       final updatedUser = await removeAddressUseCase(
         userId: event.userId,
         addressId: event.addressId,
       );
+      
+      print('✅ AddressBloc: Address removed successfully');
+      
       emit(AddressSuccess(
         updatedUser: updatedUser,
         message: 'Address removed successfully',
       ));
     } catch (e) {
+      print('❌ AddressBloc: Error removing address: $e');
       emit(AddressError(message: e.toString()));
     }
-  }
-
-  void _onResetAddress(
-    ResetAddressEvent event,
-    Emitter<AddressState> emit,
-  ) {
-    emit(AddressInitial());
   }
 }

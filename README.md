@@ -1,6 +1,13 @@
-# usuario_app
+# flutter_usuario_app
 
-A new Flutter project.
+# Navegar al proyecto
+cd flutter_usuario_app
+
+# Obtener dependencias
+flutter pub get
+
+# Ejecutar la aplicación
+flutter run -d chrome
 
 ## Getting Started
 

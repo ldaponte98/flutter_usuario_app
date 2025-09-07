@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/user.dart';
-import '../../domain/entities/address.dart';
 import '../bloc/address_bloc.dart';
 import '../widgets/address_form_widget.dart';
 
@@ -16,7 +15,8 @@ class AddressFormPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add Address'),
-        backgroundColor: Colors.green,
+        backgroundColor: Colors.indigo,
+        foregroundColor: Colors.white
       ),
       body: BlocConsumer<AddressBloc, AddressState>(
         listener: (context, state) {
@@ -30,8 +30,7 @@ class AddressFormPage extends StatelessWidget {
           } else if (state is AddressSuccess) {
             Navigator.pushNamed(
               context,
-              '/user-detail',
-              arguments: state.updatedUser,
+              '/user-list'
             );
           }
         },

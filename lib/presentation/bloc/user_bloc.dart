@@ -1,4 +1,4 @@
-// lib/presentation/bloc/user_bloc.dart
+// lib/presentation/bloc/user_bloc.dart - ACTUALIZADO
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/user.dart';
@@ -53,11 +53,15 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     CreateUserEvent event,
     Emitter<UserState> emit,
   ) async {
+    print('🚀 UserBloc: Creating user ${event.user.firstName} ${event.user.lastName}');
     emit(UserLoading());
+    
     try {
-      await createUserUseCase(event.user);
-      emit(UserSuccess(user: event.user));
+      final createdUser = await createUserUseCase(event.user);
+      print('✅ UserBloc: User created successfully with ID: ${createdUser.id}');
+      emit(UserSuccess(user: createdUser));
     } catch (e) {
+      print('❌ UserBloc: Error creating user: $e');
       emit(UserError(message: e.toString()));
     }
   }

@@ -9,8 +9,8 @@ class UserRepositoryImpl implements UserRepository {
   UserRepositoryImpl({required this.dataSource});
 
   @override
-  Future<void> createUser(User user) async {
-    await dataSource.createUser(user);
+  Future<User> createUser(User user) async {
+    return await dataSource.createUser(user);
   }
 
   @override

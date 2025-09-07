@@ -1,4 +1,4 @@
-// lib/presentation/widgets/address_form_widget.dart - ACTUALIZADO
+// lib/presentation/widgets/address_form_widget.dart - CON BLOC
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/user.dart';
@@ -47,19 +47,34 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
         key: _formKey,
         child: Column(
           children: [
+            // Info del usuario
+            Card(
+              color: Colors.blue.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Adding address for:', style: TextStyle(fontSize: 14, color: Colors.grey[600])),
+                    const SizedBox(height: 4),
+                    Text('${widget.user.firstName} ${widget.user.lastName}', 
+                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text('User ID: ${widget.user.id}', 
+                         style: TextStyle(fontSize: 12, color: Colors.grey[500])),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
             TextFormField(
               controller: _countryController,
               decoration: const InputDecoration(
                 labelText: 'Country',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.public),
+                hintText: 'e.g., Colombia',
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Country is required';
-                }
-                return null;
-              },
+              validator: (value) => value?.trim().isEmpty ?? true ? 'Country is required' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -68,13 +83,9 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
                 labelText: 'State/Department',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.location_city),
+                hintText: 'e.g., Cesar',
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'State/Department is required';
-                }
-                return null;
-              },
+              validator: (value) => value?.trim().isEmpty ?? true ? 'State/Department is required' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -83,13 +94,9 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
                 labelText: 'City/Municipality',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.business),
+                hintText: 'e.g., Valledupar',
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'City/Municipality is required';
-                }
-                return null;
-              },
+              validator: (value) => value?.trim().isEmpty ?? true ? 'City/Municipality is required' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -98,14 +105,10 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
                 labelText: 'Physical Address',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.home),
+                hintText: 'e.g., Calle 15 #25-30',
               ),
               maxLines: 2,
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Physical address is required';
-                }
-                return null;
-              },
+              validator: (value) => value?.trim().isEmpty ?? true ? 'Physical address is required' : null,
             ),
             const SizedBox(height: 32),
             SizedBox(
@@ -115,9 +118,7 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
                 onPressed: widget.isLoading ? null : _saveAddress,
                 child: widget.isLoading
                     ? const CircularProgressIndicator()
-                    : Text(widget.existingAddress != null 
-                        ? 'Update Address' 
-                        : 'Add Address'),
+                    : Text(widget.existingAddress != null ? 'Update Address' : 'Add Address'),
               ),
             ),
           ],
@@ -128,8 +129,16 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
 
   void _saveAddress() {
     if (_formKey.currentState!.validate()) {
+      // Verificar que el usuario tenga ID
+      if (widget.user.id == null || widget.user.id!.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error: User ID is required'), backgroundColor: Colors.red),
+        );
+        return;
+      }
+
       final address = Address(
-        id: widget.existingAddress?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        id: widget.existingAddress?.id,
         country: _countryController.text.trim(),
         state: _stateController.text.trim(),
         city: _cityController.text.trim(),
